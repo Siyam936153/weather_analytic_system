@@ -1,0 +1,7 @@
+# Copy this file to application-local.properties and fill in your own values.
+# application-local.properties is git-ignored and loaded automatically.
+spring.datasource.username=root
+spring.datasource.password=change-me
+# 32+ characters. Keeps admin logins valid across backend restarts.
+# Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+jwt.secret=replace-with-a-random-string-of-32-or-more-characters

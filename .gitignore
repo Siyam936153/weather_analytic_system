@@ -1,0 +1,8 @@
+# Local logs and tooling
+backend.log
+*.log
+.claude/
+
+# Secrets (also ignored in the sub-projects)
+.env
+application-local.properties

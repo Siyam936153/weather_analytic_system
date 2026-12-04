@@ -1,61 +1,71 @@
 package com.example.weather.service;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Component;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.example.weather.entity.WeatherData;
 import com.example.weather.repository.WeatherRepository;
-import jakarta.annotation.PostConstruct;
 
-@Component
+@Service
 public class WeatherService {
+
     @Autowired
     private WeatherRepository repository;
 
-    @PostConstruct
-    public void loadCsv() throws Exception{
-        System.out.println("CSV Loading Started");
-        BufferedReader br=new BufferedReader(new InputStreamReader
-        (new ClassPathResource("testset.csv").getInputStream()));
-        String line;
-        br.readLine();
-        while((line=br.readLine())!=null){
-            String[] data=line.split(",");
-            
-            try{
-                WeatherData d=new WeatherData();
-                 d.setConditions(data[0]);
-                d.setDatetime(LocalDateTime.parse(data[1], DateTimeFormatter.ofPattern("yyyyMMdd-HH:mm")));
-                d.setDewptm(data[2].isEmpty()?0:Integer.parseInt(data[2]));
-                d.setFog(data[3].isEmpty()?0:Integer.parseInt(data[3]));
-                d.setHail(data[4].isEmpty()?0:Integer.parseInt(data[4]));
-                d.setHeat(data[5].isEmpty()?0:Integer.parseInt(data[5]));
-                d.setHumidity(data[6].isEmpty()?0:Integer.parseInt(data[6]));
-                d.setPrecipm( data[7].isEmpty()?0:Integer.parseInt(data[7]));
-                d.setPressure(data[8]);
-                d.setRain(data[9].isEmpty()?0:Integer.parseInt(data[9]));
-                d.setSnow(data[10].isEmpty()?0:Integer.parseInt(data[10]));
-                d.setTemperature(data[11].isEmpty()?0:Integer.parseInt(data[11]));
-                d.setThunder(data[12].isEmpty()?0:Integer.parseInt(data[12]));
-                d.setTornado(data[13].isEmpty()?0:Integer.parseInt(data[13]));
-                d.setVism(data[14].isEmpty()?0:Integer.parseInt(data[14]));
-                d.setWdird(data[15].isEmpty()?0:Integer.parseInt(data[15]));
-                d.setWdire(data[16]);
-                d.setWgustm(data[17].isEmpty()?0:Integer.parseInt(data[17]));
-                d.setWindchill(data[18].isEmpty()?0:Integer.parseInt(data[18]));
-                d.setWspdm(data[19].isEmpty()?0:Integer.parseInt(data[19]));
-                repository.save(d);
-            }
-                catch(Exception e){
-                    System.out.println("weather data:"+line);
-                }
-            }
-        }
+    public List<WeatherData> getAll() {
+        return repository.findAll();
     }
 
+    public WeatherData getById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Weather record not found: " + id));
+    }
 
+    public WeatherData create(WeatherData data) {
+        String city = data.getCity().trim();
+        rejectIfDuplicate(city, data);
+
+        data.setId(null);
+        data.setCity(city);
+        return repository.save(data);
+    }
+
+    public WeatherData update(Long id, WeatherData data) {
+        WeatherData existing = getById(id);
+        String city = data.getCity().trim();
+
+        boolean sameCityAndDate = existing.getCity() != null
+                && existing.getCity().equalsIgnoreCase(city)
+                && Objects.equals(existing.getDate(), data.getDate());
+        if (!sameCityAndDate) {
+            rejectIfDuplicate(city, data);
+        }
+
+        existing.setCity(city);
+        existing.setTemperature(data.getTemperature());
+        existing.setHumidity(data.getHumidity());
+        existing.setRainfall(data.getRainfall());
+        existing.setDate(data.getDate());
+        existing.setWeatherType(data.getWeatherType());
+        return repository.save(existing);
+    }
+
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Weather record not found: " + id);
+        }
+        repository.deleteById(id);
+    }
+
+    private void rejectIfDuplicate(String city, WeatherData data) {
+        if (repository.existsByCityIgnoreCaseAndDate(city, data.getDate())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A record for " + city + " on " + data.getDate() + " already exists");
+        }
+    }
+}

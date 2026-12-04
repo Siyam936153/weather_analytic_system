@@ -1,0 +1,130 @@
+.sun {
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle, #ffdd00, #ffaa00);
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(255,200,0,0.8);
+  animation: spin 8s linear infinite;
+}
+
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.cloud {
+  width: 70px;
+  height: 35px;
+  background: #f2f2f2;
+  border-radius: 20px;
+  position: relative;
+  animation: cloudMove 4s ease-in-out infinite;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: #f2f2f2;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 30px;
+  height: 30px;
+  top: -15px;
+  left: 10px;
+}
+
+.cloud::after {
+  width: 35px;
+  height: 35px;
+  top: -20px;
+  right: 10px;
+}
+
+@keyframes cloudMove {
+  50% { transform: translateX(15px); }
+} 
+
+.rain {
+  position: relative;
+  width: 50px;
+  height: 70px;
+}
+
+.rain::before,
+.rain::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 12px;
+  background: #0077ff;
+  border-radius: 50%;
+  animation: drop 0.8s linear infinite;
+}
+
+.rain::after {
+  left: 20px;
+  animation-delay: 0.3s;
+}
+
+@keyframes drop {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+  100% {
+    top: 50px;
+    opacity: 0;
+  }
+}
+
+@keyframes rainFall {
+  100% { background-position: 0 40px; }
+}
+.wind {
+  position: relative;
+  width: 80px;
+  height: 40px;
+}
+
+.wind span {
+  position: absolute;
+  width: 60px;
+  height: 6px;
+  border-radius: 10px;
+  background: linear-gradient(to right, transparent, #7dd3fc, transparent);
+  animation: windFlow 1.5s linear infinite;
+}
+
+.wind span:nth-child(1) {
+  top: 5px;
+  animation-delay: 0s;
+}
+
+.wind span:nth-child(2) {
+  top: 18px;
+  width: 50px;
+  animation-delay: 0.4s;
+}
+
+.wind span:nth-child(3) {
+  top: 30px;
+  width: 40px;
+  animation-delay: 0.8s;
+}
+
+@keyframes windFlow {
+  0% {
+    transform: translateX(-30px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+}
