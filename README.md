@@ -6,6 +6,16 @@ A full-stack weather records app. Anyone can browse weather by city; an admin ca
 - **Backend:** Spring Boot 3.5, Spring Security (JWT), Spring Data JPA (`weather/weather/`)
 - **Database:** MySQL 8
 
+## Screenshots
+
+| Home | Login (Admin / User tabs, password show-hide) |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Login page](docs/screenshots/login.jpg) |
+
+| Admin dashboard (search, filter, sort, pagination, edit, delete) | User page (weather cards with animations) |
+|---|---|
+| ![Admin dashboard](docs/screenshots/admin.jpg) | ![User weather page](docs/screenshots/user.jpg) |
+
 ## Prerequisites
 
 | Tool | Version |
